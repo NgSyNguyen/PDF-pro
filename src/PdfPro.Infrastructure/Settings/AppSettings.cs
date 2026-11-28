@@ -147,6 +147,9 @@ public sealed record AppSettings
     /// <summary>How fast "Đọc to" speaks: 1 is the voice's normal pace (0.5 to 3).</summary>
     public double SpeechRate { get; init; } = DefaultSpeechRate;
 
+    /// <summary>The colours pages are shown in on screen ("Đọc ban đêm"); never what is saved, printed or exported.</summary>
+    public PdfPro.Core.Imaging.ReadingColorMode ReadingColors { get; init; }
+
     /// <summary>A free public time-stamping authority (DigiCert).</summary>
     public const string DefaultTimestampServer = "http://timestamp.digicert.com";
 }

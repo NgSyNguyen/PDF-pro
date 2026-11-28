@@ -802,6 +802,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
                     new("file.print", Strings.Cmd_Print, SymbolRegular.Print24, PrintCommand),
                     new("file.present", Strings.Cmd_Present, SymbolRegular.SlideMultiple24, PresentCommand, Strings.Cmd_Present_ToolTip),
                     new("file.readAloud", Strings.Cmd_ReadAloud, SymbolRegular.ReadAloud24, ReadAloudCommand, Strings.Cmd_ReadAloud_ToolTip),
+                    new("file.nightReading", Strings.Cmd_NightReading, SymbolRegular.WeatherMoon24, NightReadingCommand, Strings.Cmd_NightReading_ToolTip),
                     new("file.properties", Strings.Cmd_Properties, SymbolRegular.DocumentData24, ShowPropertiesCommand),
                     new("file.close", Strings.Cmd_Close, SymbolRegular.Dismiss24, CloseActiveDocumentCommand),
                 ]),

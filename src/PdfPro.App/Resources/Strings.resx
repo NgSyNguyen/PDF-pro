@@ -2596,4 +2596,11 @@ Khối chữ đã được viết lại bằng phông Unicode đóng gói (Noto)
   <data name="Measure_Result_Perimeter" xml:space="preserve"><value>Chiều dài: {0}</value></data>
   <data name="Measure_Result_Area" xml:space="preserve"><value>Diện tích: {0}</value></data>
   <data name="Measure_Label_Area" xml:space="preserve"><value>{0} · chu vi {1}</value></data>
+  <data name="Cmd_NightReading" xml:space="preserve"><value>Đọc ban đêm</value></data>
+  <data name="Cmd_NightReading_ToolTip" xml:space="preserve"><value>Hiện trang với nền tối, chữ sáng cho dễ đọc ban đêm (bấm lần nữa để trở lại). Chỉ đổi màu khi xem — tệp, bản in và bản xuất vẫn như cũ. Chọn "Giấy ngà" trong Cài đặt › Màu trang</value></data>
+  <data name="Settings_ReadingColors" xml:space="preserve"><value>Màu trang khi đọc</value></data>
+  <data name="Settings_ReadingColors_Hint" xml:space="preserve"><value>Chỉ đổi màu trang trên màn hình (cả trình chiếu); tệp, bản in và bản xuất không đổi. Ảnh thu nhỏ bên trái giữ màu gốc.</value></data>
+  <data name="Settings_ReadingColors_Normal" xml:space="preserve"><value>Như tài liệu</value></data>
+  <data name="Settings_ReadingColors_Night" xml:space="preserve"><value>Ban đêm (nền tối, chữ sáng)</value></data>
+  <data name="Settings_ReadingColors_Sepia" xml:space="preserve"><value>Giấy ngà (nền vàng nhạt)</value></data>
 </root>

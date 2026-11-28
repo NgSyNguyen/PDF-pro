@@ -31,6 +31,8 @@ public sealed partial class DocumentViewerViewModel : ObservableObject, IDisposa
     private IReadOnlyList<PdfSize> _pageSizes;
     private readonly PageRenderScheduler _scheduler;
     private readonly IPageImageRenderer _renderer;
+    private readonly RenderCache _cache;
+    private readonly IUiDispatcher _ui;
     private readonly ILogger _logger;
     private IReadOnlyList<PageLabelRange> _pageLabels = [];
     private readonly IDebouncer _zoomSettle;
@@ -50,6 +52,9 @@ public sealed partial class DocumentViewerViewModel : ObservableObject, IDisposa
         Pages = document.Pages.Select((p, i) => { var page = new PageViewModel(p.Key, i); page.MoveTo(i, p.QuarterTurns); return page; }).ToArray();
         _scheduler = new PageRenderScheduler(document, Pages, renderer, cache, ui, logger);
         _renderer = renderer;
+        _cache = cache;
+        _ui = ui;
+        cache.ReadingColorsChanged += OnReadingColorsChanged;
         _logger = logger;
         _zoomSettle = debouncers.Create();
         _scrollSettle = debouncers.Create();
@@ -292,8 +297,27 @@ public sealed partial class DocumentViewerViewModel : ObservableObject, IDisposa
         Refresh(zoomChanged: false);
     }
 
+    /// <summary>
+    /// Draws every page again (the reading colours changed): the images shown are dropped, renders in flight are
+    /// cancelled, and the pages in view render anew.
+    /// </summary>
+    public void RefreshImages()
+    {
+        _cache.Clear();
+        foreach (var page in Pages)
+        {
+            page.ClearImages();
+        }
+
+        _scheduler.SetDocument(Document, Pages);
+        Refresh(zoomChanged: false);
+    }
+
+    private void OnReadingColorsChanged(object? sender, EventArgs e) => _ui.Post(RefreshImages);
+
     public void Dispose()
     {
+        _cache.ReadingColorsChanged -= OnReadingColorsChanged;
         _zoomSettle.Dispose();
         _scrollSettle.Dispose();
         _scheduler.Dispose();

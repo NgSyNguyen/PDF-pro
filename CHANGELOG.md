@@ -5,6 +5,9 @@ theo [Semantic Versioning](https://semver.org/lang/vi/). Mục đầu tiên là 
 
 ## [Chưa phát hành]
 
+- **Đọc ban đêm** (Tệp › Đọc ban đêm): trang hiện nền tối, chữ sáng mà màu ảnh vẫn giữ; Cài đặt › Màu trang khi đọc có
+  thêm "Giấy ngà". Chỉ đổi màu khi xem — tệp, bản in, bản xuất vẫn như cũ.
+
 - **Đo** (Chú thích › Đo): đo khoảng cách (kèm góc), chiều dài đường gấp khúc và diện tích trên trang, theo mm, cm,
   m, in, ft hoặc pt với tỉ lệ bản vẽ (1 : 100); giữ Shift để thẳng theo góc 45°; "Lưu vào trang" ghi các phép đo thành
   chú thích có nhãn giá trị.

@@ -67,6 +67,27 @@
           SelectedValuePath="Value" />
       </ui:CardControl>
 
+      <ui:CardControl Margin="0,0,0,8" Icon="{ui:SymbolIcon WeatherMoon24}">
+        <ui:CardControl.Header>
+          <StackPanel>
+            <TextBlock FontWeight="SemiBold" Text="{loc:Tr Settings_ReadingColors}" />
+            <TextBlock
+              FontSize="12"
+              Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+              Text="{loc:Tr Settings_ReadingColors_Hint}"
+              TextWrapping="Wrap" />
+          </StackPanel>
+        </ui:CardControl.Header>
+        <ComboBox
+          MinWidth="200"
+          AutomationProperties.AutomationId="SettingsReadingColors"
+          AutomationProperties.Name="{loc:Tr Settings_ReadingColors}"
+          DisplayMemberPath="Label"
+          ItemsSource="{Binding ReadingColorOptions}"
+          SelectedValue="{Binding SelectedReadingColors}"
+          SelectedValuePath="Value" />
+      </ui:CardControl>
+
       <ui:CardControl Margin="0,0,0,8" Icon="{ui:SymbolIcon Person24}">
         <ui:CardControl.Header>
           <StackPanel>

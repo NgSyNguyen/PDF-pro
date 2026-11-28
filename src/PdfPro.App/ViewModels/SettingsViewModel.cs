@@ -100,6 +100,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         InitializeWorker(settings.Current);
         InitializeRelease(settings.Current, shell);
         InitializeSpeech(settings.Current, speech);
+        InitializeReadingColors(settings.Current);
         _isInitialized = true;
     }
 

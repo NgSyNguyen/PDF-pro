@@ -78,6 +78,61 @@ public sealed class Phase13AcceptanceTests : IDisposable
         app.Text("PageNumberBox").ShouldStartWith("2", customMessage: "the viewer is on the page the presentation ended on");
     }
 
+    /// <summary>"Đọc ban đêm": the ribbon turns the white page dark on the real app, and back.</summary>
+    [Fact]
+    public void NightReading_DrawsThePageDark_AndBackAgain()
+    {
+        RequireEnabled();
+        var path = _folder.Copy("basic-vi.pdf");
+        using var app = AppUnderTest.Start(_folder, path);
+        app.WaitForTab("basic-vi.pdf", TimeSpan.FromSeconds(30));
+        System.Threading.Thread.Sleep(1500);
+        var white = WhiteShare(app);
+
+        app.Ribbon("file", "file.nightReading");
+        System.Threading.Thread.Sleep(2000);
+        var night = WhiteShare(app);
+        app.Ribbon("file", "file.nightReading");
+        System.Threading.Thread.Sleep(2000);
+        var back = WhiteShare(app);
+
+        TestContext.Current.TestOutputHelper?.WriteLine($"white share of the middle of the window: {white:P0} → {night:P0} → {back:P0}");
+        white.ShouldBeGreaterThan(0.5, "a white page fills the middle");
+        night.ShouldBeLessThan(0.1, "the page is dark");
+        back.ShouldBeGreaterThan(0.5, "and white again");
+    }
+
+    /// <summary>The share of near-white pixels in the middle of the window (where the page is), from a PrintWindow capture.</summary>
+    private static double WhiteShare(AppUnderTest app)
+    {
+        var file = Path.Combine(Path.GetTempPath(), $"pdfpro-night-{Guid.NewGuid():N}.png");
+        try
+        {
+            AppUnderTest.SaveScreenshot(app.Main, file);
+            using var stream = File.OpenRead(file);
+            var frame = new System.Windows.Media.Imaging.PngBitmapDecoder(stream, System.Windows.Media.Imaging.BitmapCreateOptions.PreservePixelFormat, System.Windows.Media.Imaging.BitmapCacheOption.OnLoad).Frames[0];
+            var bitmap = new System.Windows.Media.Imaging.FormatConvertedBitmap(frame, System.Windows.Media.PixelFormats.Bgra32, null, 0);
+            var (x, y) = (bitmap.PixelWidth * 45 / 100, bitmap.PixelHeight * 45 / 100);
+            var (width, height) = (bitmap.PixelWidth / 10, bitmap.PixelHeight / 10);
+            var pixels = new byte[width * height * 4];
+            bitmap.CopyPixels(new System.Windows.Int32Rect(x, y, width, height), pixels, width * 4, 0);
+            var white = 0;
+            for (var i = 0; i < pixels.Length; i += 4)
+            {
+                if (pixels[i] > 235 && pixels[i + 1] > 235 && pixels[i + 2] > 235)
+                {
+                    white++;
+                }
+            }
+
+            return white / (double)(width * height);
+        }
+        finally
+        {
+            File.Delete(file);
+        }
+    }
+
     /// <summary>"Đo": the ribbon shows the tool's bar on the real app; its tools and unit change; "Xong" puts it away.</summary>
     [Fact]
     public void TheMeasuringTool_ShowsItsBar_AndGoesAwayWhenDone()

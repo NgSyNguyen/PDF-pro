@@ -210,6 +210,19 @@ public sealed class SettingsViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task ThePageColours_AreSaved()
+    {
+        var viewModel = CreateViewModel();
+        viewModel.SelectedReadingColors.ShouldBe(PdfPro.Core.Imaging.ReadingColorMode.Normal);
+        viewModel.ReadingColorOptions.Count.ShouldBe(3);
+
+        viewModel.SelectedReadingColors = PdfPro.Core.Imaging.ReadingColorMode.Sepia;
+        await viewModel.PendingSave;
+
+        _settings.Current.ReadingColors.ShouldBe(PdfPro.Core.Imaging.ReadingColorMode.Sepia);
+    }
+
+    [Fact]
     public async Task TheVoiceAndPaceOfReadingAloud_AreSaved_ThePaceInRange()
     {
         var viewModel = CreateViewModel(speech: new FakeSpeech(FakeSpeech.English, FakeSpeech.Vietnamese));

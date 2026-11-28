@@ -2596,4 +2596,11 @@ The text block was rewritten with a bundled Unicode font (Noto) of the same size
   <data name="Measure_Result_Perimeter" xml:space="preserve"><value>Length: {0}</value></data>
   <data name="Measure_Result_Area" xml:space="preserve"><value>Area: {0}</value></data>
   <data name="Measure_Label_Area" xml:space="preserve"><value>{0} · perimeter {1}</value></data>
+  <data name="Cmd_NightReading" xml:space="preserve"><value>Night reading</value></data>
+  <data name="Cmd_NightReading_ToolTip" xml:space="preserve"><value>Show pages with dark paper and light text for reading at night (press again to go back). Only what is shown changes — the file, prints and exports stay as they are. "Ivory paper" is in Settings › Page colours</value></data>
+  <data name="Settings_ReadingColors" xml:space="preserve"><value>Page colours when reading</value></data>
+  <data name="Settings_ReadingColors_Hint" xml:space="preserve"><value>Only the pages on screen change colour (presentations too); the file, prints and exports do not. The thumbnails on the left keep their colours.</value></data>
+  <data name="Settings_ReadingColors_Normal" xml:space="preserve"><value>As the document is</value></data>
+  <data name="Settings_ReadingColors_Night" xml:space="preserve"><value>Night (dark paper, light text)</value></data>
+  <data name="Settings_ReadingColors_Sepia" xml:space="preserve"><value>Ivory paper (warm, light)</value></data>
 </root>

@@ -63,6 +63,23 @@ public sealed partial class MainWindowViewModelTests
         await _messages.Received(1).ShowErrorAsync(Strings.ReadAloud_Title, Strings.ReadAloud_NoVoices);
     }
 
+    [Fact]
+    public async Task NightReading_TurnsTheReadingColoursOnAndOff()
+    {
+        var viewModel = Create(isDebugBuild: false);
+
+        await viewModel.NightReadingCommand.ExecuteAsync(null);
+        _settings.Current.ReadingColors.ShouldBe(PdfPro.Core.Imaging.ReadingColorMode.Night);
+        viewModel.IsNightReading.ShouldBeTrue();
+        await _settings.UpdateAsync(s => s with { ReadingColors = PdfPro.Core.Imaging.ReadingColorMode.Sepia }, TestContext.Current.CancellationToken);
+        await viewModel.NightReadingCommand.ExecuteAsync(null);
+
+        _settings.Current.ReadingColors.ShouldBe(PdfPro.Core.Imaging.ReadingColorMode.Night, "ivory paper goes to night colours first");
+        await viewModel.NightReadingCommand.ExecuteAsync(null);
+        _settings.Current.ReadingColors.ShouldBe(PdfPro.Core.Imaging.ReadingColorMode.Normal);
+        viewModel.IsNightReading.ShouldBeFalse();
+    }
+
     private async Task<PdfPro.App.ViewModels.MainWindowViewModel> OpenForReadingAsync(FakeSpeech speech, string text)
     {
         var document = FakePdfDocument.WithPages(1);

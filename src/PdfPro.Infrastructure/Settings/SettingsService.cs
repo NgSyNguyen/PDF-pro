@@ -142,6 +142,7 @@ public sealed class SettingsService : ISettingsService
             settings.WorkerMemoryMegabytes,
             AppSettings.MinWorkerMemoryMegabytes,
             AppSettings.MaxWorkerMemoryMegabytes),
+        ReadingColors = Enum.IsDefined(settings.ReadingColors) ? settings.ReadingColors : PdfPro.Core.Imaging.ReadingColorMode.Normal,
         SpeechRate = double.IsFinite(settings.SpeechRate)
             ? Math.Clamp(settings.SpeechRate, AppSettings.MinSpeechRate, AppSettings.MaxSpeechRate)
             : AppSettings.DefaultSpeechRate,
