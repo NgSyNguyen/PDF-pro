@@ -60,7 +60,8 @@ jobs:
         run: dotnet build PdfPro.slnx --configuration Release -p:Version=${{ steps.version.outputs.version }}
 
       - name: Test
-        run: dotnet test --solution PdfPro.slnx --configuration Release --no-build
+        shell: pwsh
+        run: ./tools/run-tests.ps1
 
       - name: Publish win-x64 and win-arm64
         shell: pwsh

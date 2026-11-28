@@ -37,7 +37,8 @@ jobs:
         run: dotnet build PdfPro.slnx --configuration Release --no-restore
 
       - name: Test
-        run: dotnet test --solution PdfPro.slnx --configuration Release --no-build
+        shell: pwsh
+        run: ./tools/run-tests.ps1
 
       - name: Upload app build
         uses: actions/upload-artifact@v4
