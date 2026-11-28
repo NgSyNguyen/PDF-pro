@@ -24,7 +24,25 @@ public sealed class ThumbnailDiskCacheTests : IDisposable
 
     [Fact]
     public void Root_IsInTheCacheFolder()
-        => _cache.RootDirectory.ShouldBe(Path.Combine(_temp.Path, "data", "cache", "thumbnails"));
+        => _cache.RootDirectory.ShouldBe(Path.Combine(_temp.Path, "data", "cache", "thumbnails2"));
+
+    [Fact]
+    public async Task TheOldThumbnailFolder_IsRemoved_ItMayHoldPagesDrawnInNightColours()
+    {
+        var old = Path.Combine(_cache.LegacyRootDirectory, FingerprintA);
+        Directory.CreateDirectory(old);
+        await File.WriteAllBytesAsync(Path.Combine(old, "0_160.png"), new byte[1000], TestToken);
+        await _cache.WriteAsync(FingerprintB, 0, 160, [1, 2, 3], TestToken);
+
+        _cache.Prune(ThumbnailDiskCache.DefaultMaxBytes, ThumbnailDiskCache.DefaultMaxAge);
+
+        Directory.Exists(_cache.LegacyRootDirectory).ShouldBeFalse();
+        _cache.TryRead(FingerprintB, 0, 160).ShouldNotBeNull("the thumbnails of the new folder stay");
+        Directory.CreateDirectory(old);
+        await File.WriteAllBytesAsync(Path.Combine(old, "0_160.png"), new byte[1000], TestToken);
+        _cache.Clear().ShouldBeGreaterThanOrEqualTo(1000);
+        Directory.Exists(_cache.LegacyRootDirectory).ShouldBeFalse();
+    }
 
     [Fact]
     public async Task WrittenThumbnail_CanBeReadBack()

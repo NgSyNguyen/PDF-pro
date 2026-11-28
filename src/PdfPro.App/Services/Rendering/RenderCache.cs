@@ -84,14 +84,22 @@ public sealed class RenderCache : IDisposable
 
     private readonly ByteBudgetLruCache<RenderKey, ImageSource> _cache;
     private readonly ISettingsService _settings;
+    private PdfPro.Core.Imaging.ReadingColorMode _readingColors;
 
     public RenderCache(ISettingsService settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
         _settings = settings;
         _cache = new ByteBudgetLruCache<RenderKey, ImageSource>(settings.Current.RenderCacheMegabytes * BytesPerMegabyte);
+        _readingColors = settings.Current.ReadingColors;
         settings.Changed += OnSettingsChanged;
     }
+
+    /// <summary>
+    /// The reading colours changed ("Đọc ban đêm"): the images kept were dropped and the viewers draw their pages again.
+    /// Raised on the thread that changed the settings.
+    /// </summary>
+    public event EventHandler? ReadingColorsChanged;
 
     public long BudgetBytes => _cache.BudgetBytes;
 
@@ -112,5 +120,13 @@ public sealed class RenderCache : IDisposable
     public void Dispose() => _settings.Changed -= OnSettingsChanged;
 
     private void OnSettingsChanged(object? sender, AppSettings settings)
-        => _cache.BudgetBytes = settings.RenderCacheMegabytes * BytesPerMegabyte;
+    {
+        _cache.BudgetBytes = settings.RenderCacheMegabytes * BytesPerMegabyte;
+        if (settings.ReadingColors != _readingColors)
+        {
+            _readingColors = settings.ReadingColors;
+            _cache.Clear();
+            ReadingColorsChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
 }

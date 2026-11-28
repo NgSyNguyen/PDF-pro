@@ -484,4 +484,5 @@ $RECYCLE.BIN/
 # PDF_Pro: external tools are downloaded by tools/fetch-tools.ps1 and never committed
 tools/*
 !tools/fetch-tools.ps1
+!tools/run-tests.ps1
 !tools/README.md

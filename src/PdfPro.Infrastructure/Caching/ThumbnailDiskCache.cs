@@ -6,7 +6,7 @@ using PdfPro.Infrastructure.IO;
 namespace PdfPro.Infrastructure.Caching;
 
 /// <summary>
-/// Page thumbnails on disk (SPEC: %LOCALAPPDATA%\PdfPro\cache\thumbnails): one folder per document fingerprint,
+/// Page thumbnails on disk (%LOCALAPPDATA%\PdfPro\cache\thumbnails2): one folder per document fingerprint,
 /// one PNG per page and pixel width. A folder's last write time marks its last use (set by writes, refreshed on
 /// the first read of each session); <see cref="Prune"/> removes the least recently used folders. Safe to delete at
 /// any time; failures only cost a re-render, so they are logged and swallowed.
@@ -18,7 +18,13 @@ public sealed class ThumbnailDiskCache(AppPaths paths, ILogger<ThumbnailDiskCach
 
     private readonly ConcurrentDictionary<string, byte> _touched = new(StringComparer.Ordinal);
 
-    public string RootDirectory => Path.Combine(paths.CacheDirectory, "thumbnails");
+    public string RootDirectory => Path.Combine(paths.CacheDirectory, "thumbnails2");
+
+    /// <summary>
+    /// Where thumbnails were kept up to 1.0.0-beta.4, whose night reading could store pages drawn dark there: removed
+    /// by <see cref="Prune"/> and <see cref="Clear"/>.
+    /// </summary>
+    public string LegacyRootDirectory => Path.Combine(paths.CacheDirectory, "thumbnails");
 
     /// <summary>The cached PNG, or null when there is none (or it cannot be read).</summary>
     public byte[]? TryRead(string fingerprint, int pageIndex, int pixelWidth)
@@ -69,6 +75,7 @@ public sealed class ThumbnailDiskCache(AppPaths paths, ILogger<ThumbnailDiskCach
     public long Prune(long maxBytes, TimeSpan maxAge)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(maxBytes);
+        RemoveLegacy();
         var folders = DocumentFolders()
             .Select(d => (Folder: d, Bytes: SizeOf(d), LastUse: d.LastWriteTimeUtc))
             .OrderBy(f => f.LastUse)
@@ -101,7 +108,7 @@ public sealed class ThumbnailDiskCache(AppPaths paths, ILogger<ThumbnailDiskCach
     /// <summary>Removes every cached thumbnail. Returns the bytes freed.</summary>
     public long Clear()
     {
-        long freed = 0;
+        long freed = RemoveLegacy();
         foreach (var folder in DocumentFolders())
         {
             var bytes = SizeOf(folder);
@@ -113,6 +120,34 @@ public sealed class ThumbnailDiskCache(AppPaths paths, ILogger<ThumbnailDiskCach
 
         _touched.Clear();
         return freed;
+    }
+
+    /// <summary>Deletes the thumbnails of the old folder (bytes freed); a folder in use is left for the next time.</summary>
+    private long RemoveLegacy()
+    {
+        var legacy = new DirectoryInfo(LegacyRootDirectory);
+        if (!legacy.Exists)
+        {
+            return 0;
+        }
+
+        long bytes;
+        try
+        {
+            bytes = legacy.EnumerateFiles("*", SearchOption.AllDirectories).Sum(f => f.Length);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            bytes = 0;
+        }
+
+        if (!TryDelete(legacy))
+        {
+            return 0;
+        }
+
+        logger.LogInformation("The old thumbnail cache was removed: {FreedBytes} bytes", bytes);
+        return bytes;
     }
 
     /// <summary>Total size of the cached thumbnails in bytes.</summary>

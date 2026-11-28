@@ -1,7 +1,10 @@
+using System.Runtime.InteropServices;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using PdfPro.App.Services.Documents;
 using PdfPro.Core.Geometry;
+using PdfPro.Core.Imaging;
+using PdfPro.Infrastructure.Settings;
 using PdfPro.Pdfium;
 
 namespace PdfPro.App.Services.Rendering;
@@ -47,9 +50,10 @@ public static class PageImageRendererExtensions
 
 /// <summary>
 /// PDFium renders on its own thread; the pixels are copied into a frozen <see cref="BitmapSource"/> on a pool
-/// thread, so the UI thread only swaps the image in.
+/// thread, so the UI thread only swaps the image in. On screen (not when printing) the pixels are turned into the
+/// reading colours of the settings ("Đọc ban đêm").
 /// </summary>
-internal sealed class PageImageRenderer : IPageImageRenderer
+internal sealed class PageImageRenderer(ISettingsService? settings = null) : IPageImageRenderer
 {
     public async Task<RenderedPageImage> RenderAsync(IPdfDocument document, int pageIndex, PageRenderOptions options, PdfiumPriority priority, CancellationToken cancellationToken)
     {
@@ -58,16 +62,20 @@ internal sealed class PageImageRenderer : IPageImageRenderer
         using var bitmap = await document.RenderPageAsync(pageIndex, options, priority, cancellationToken).ConfigureAwait(false);
         cancellationToken.ThrowIfCancellationRequested();
 
-        var image = BitmapSource.Create(
-            bitmap.Width,
-            bitmap.Height,
-            96,
-            96,
-            PixelFormats.Bgr32,
-            null,
-            bitmap.Scan0,
-            checked(bitmap.Stride * bitmap.Height),
-            bitmap.Stride);
+        var mode = options.Flags.HasFlag(PdfRenderFlags.Printing) ? ReadingColorMode.Normal : settings?.Current.ReadingColors ?? ReadingColorMode.Normal;
+        BitmapSource image;
+        if (mode == ReadingColorMode.Normal)
+        {
+            image = BitmapSource.Create(bitmap.Width, bitmap.Height, 96, 96, PixelFormats.Bgr32, null, bitmap.Scan0, checked(bitmap.Stride * bitmap.Height), bitmap.Stride);
+        }
+        else
+        {
+            var pixels = new byte[checked(bitmap.Stride * bitmap.Height)];
+            Marshal.Copy(bitmap.Scan0, pixels, 0, pixels.Length);
+            ReadingColors.Apply(pixels, mode);
+            image = BitmapSource.Create(bitmap.Width, bitmap.Height, 96, 96, PixelFormats.Bgr32, null, pixels, bitmap.Stride);
+        }
+
         image.Freeze();
         return new RenderedPageImage(image, bitmap.ByteSize, bitmap.Region, bitmap.PagePixelWidth, bitmap.PagePixelHeight);
     }

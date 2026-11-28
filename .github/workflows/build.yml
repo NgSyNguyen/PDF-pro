@@ -37,12 +37,13 @@ jobs:
         run: dotnet build PdfPro.slnx --configuration Release --no-restore
 
       - name: Test
-        run: dotnet test --solution PdfPro.slnx --configuration Release --no-build
+        shell: pwsh
+        run: ./tools/run-tests.ps1
 
       - name: Upload app build
         uses: actions/upload-artifact@v4
         with:
           name: PdfPro-App-${{ github.sha }}
-          path: src/PdfPro.App/bin/Release/net10.0-windows/
+          path: src/PdfPro.App/bin/Release/net10.0-windows10.0.19041.0/
           if-no-files-found: error
           retention-days: 14
