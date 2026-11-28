@@ -119,6 +119,13 @@ internal sealed class ThumbnailProvider(
     ThumbnailDiskCache diskCache,
     ILogger<ThumbnailProvider> logger) : IThumbnailProvider
 {
+    /// <summary>
+    /// The thumbnails of the app: always in the document's colours, whatever the reading colours ("Đọc ban đêm") — they
+    /// are kept on disk and stand in for pages being drawn.
+    /// </summary>
+    public static ThumbnailProvider InDocumentColours(RenderCache cache, ThumbnailDiskCache diskCache, ILogger<ThumbnailProvider> logger)
+        => new(new PageImageRenderer(), cache, diskCache, logger);
+
     private readonly ConcurrentDictionary<Guid, Lazy<Task<string?>>> _fingerprints = new();
     private readonly ConcurrentDictionary<Task, byte> _pendingWrites = new();
 

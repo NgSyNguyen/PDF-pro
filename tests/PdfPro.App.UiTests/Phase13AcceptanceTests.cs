@@ -102,8 +102,31 @@ public sealed class Phase13AcceptanceTests : IDisposable
         back.ShouldBeGreaterThan(0.5, "and white again");
     }
 
+    /// <summary>
+    /// Opened at night, the page is dark but its thumbnail keeps the document's white paper (thumbnails are kept on disk and
+    /// stand in for pages being drawn: drawn dark, they stayed dark after night reading was turned off).
+    /// </summary>
+    [Fact]
+    public void AtNight_TheThumbnailsKeepTheDocumentsColours()
+    {
+        RequireEnabled();
+        Directory.CreateDirectory(_folder.DataDirectory);
+        File.WriteAllText(Path.Combine(_folder.DataDirectory, "settings.json"), """{ "schemaVersion": 1, "readingColors": "night" }""");
+        var path = _folder.Copy("basic-vi.pdf");
+        using var app = AppUnderTest.Start(_folder, path);
+        app.WaitForTab("basic-vi.pdf", TimeSpan.FromSeconds(30));
+        System.Threading.Thread.Sleep(2500);
+
+        var page = WhiteShare(app, 45, 45);
+        var thumbnails = WhiteShare(app, 6, 30, wide: 8);
+
+        TestContext.Current.TestOutputHelper?.WriteLine($"white share: page {page:P0}, thumbnails {thumbnails:P0}");
+        page.ShouldBeLessThan(0.1, "the page is drawn dark");
+        thumbnails.ShouldBeGreaterThan(0.3, "the thumbnail's paper stays white");
+    }
+
     /// <summary>The share of near-white pixels in the middle of the window (where the page is), from a PrintWindow capture.</summary>
-    private static double WhiteShare(AppUnderTest app)
+    private static double WhiteShare(AppUnderTest app, int left = 45, int top = 45, int wide = 10)
     {
         var file = Path.Combine(Path.GetTempPath(), $"pdfpro-night-{Guid.NewGuid():N}.png");
         try
@@ -112,8 +135,8 @@ public sealed class Phase13AcceptanceTests : IDisposable
             using var stream = File.OpenRead(file);
             var frame = new System.Windows.Media.Imaging.PngBitmapDecoder(stream, System.Windows.Media.Imaging.BitmapCreateOptions.PreservePixelFormat, System.Windows.Media.Imaging.BitmapCacheOption.OnLoad).Frames[0];
             var bitmap = new System.Windows.Media.Imaging.FormatConvertedBitmap(frame, System.Windows.Media.PixelFormats.Bgra32, null, 0);
-            var (x, y) = (bitmap.PixelWidth * 45 / 100, bitmap.PixelHeight * 45 / 100);
-            var (width, height) = (bitmap.PixelWidth / 10, bitmap.PixelHeight / 10);
+            var (x, y) = (bitmap.PixelWidth * left / 100, bitmap.PixelHeight * top / 100);
+            var (width, height) = (bitmap.PixelWidth * wide / 100, bitmap.PixelHeight / 10);
             var pixels = new byte[width * height * 4];
             bitmap.CopyPixels(new System.Windows.Int32Rect(x, y, width, height), pixels, width * 4, 0);
             var white = 0;

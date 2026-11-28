@@ -86,7 +86,12 @@ internal static class AppHost
         services.AddSingleton<IDocumentOpener, DocumentOpener>();
         services.AddSingleton<RenderCache>();
         services.AddSingleton<IPageImageRenderer, PageImageRenderer>();
-        services.AddSingleton<IThumbnailProvider, ThumbnailProvider>();
+        // Thumbnails keep the document's colours whatever the reading colours ("Đọc ban đêm"): they are cached on disk
+        // and stand in for pages being drawn, so they are never drawn in other colours.
+        services.AddSingleton<IThumbnailProvider>(sp => ThumbnailProvider.InDocumentColours(
+            sp.GetRequiredService<RenderCache>(),
+            sp.GetRequiredService<PdfPro.Infrastructure.Caching.ThumbnailDiskCache>(),
+            sp.GetRequiredService<ILogger<ThumbnailProvider>>()));
         services.AddHostedService<ThumbnailCacheMaintenance>();
         services.AddSingleton<ScreenFonts>();
         services.AddSingleton<ScreenImages>();

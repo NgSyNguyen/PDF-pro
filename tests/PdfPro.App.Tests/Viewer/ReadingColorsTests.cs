@@ -54,6 +54,21 @@ public sealed class ReadingColorsTests
         viewer.Pages[0].Image.ShouldNotBeNull().ShouldNotBeSameAs(first);
     }
 
+    [Fact]
+    public async Task Thumbnails_KeepTheDocumentsColours_TheyAreKeptOnDiskAndStandInForPages()
+    {
+        using var temp = new TempDirectory();
+        var settings = new FakeSettingsService(AppSettings.Default with { ReadingColors = ReadingColorMode.Night });
+        using var cache = new RenderCache(settings);
+        var disk = new PdfPro.Infrastructure.Caching.ThumbnailDiskCache(new PdfPro.Infrastructure.AppPaths(temp.Combine("data"), temp.Combine("tools")), NullLogger<PdfPro.Infrastructure.Caching.ThumbnailDiskCache>.Instance);
+        var provider = ThumbnailProvider.InDocumentColours(cache, disk, NullLogger<ThumbnailProvider>.Instance);
+        await using var document = await new PdfDocumentLoader(TestOperations.PdfiumGate).LoadAsync(Samples.Basic, null, Token);
+
+        var thumbnail = await provider.GetAsync(new ThumbnailRequest(VirtualDocuments.Of(document).Pages[0], Samples.Basic, 1), Token);
+
+        Corner(thumbnail).ShouldBe(((byte)255, (byte)255, (byte)255), "white paper, though the pages are shown at night");
+    }
+
     private static (byte R, byte G, byte B) Corner(System.Windows.Media.ImageSource image)
     {
         var bitmap = (BitmapSource)image;

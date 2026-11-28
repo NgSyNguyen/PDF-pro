@@ -3,6 +3,12 @@
 Mọi thay đổi đáng kể của PDF_Pro. Định dạng theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), phiên bản
 theo [Semantic Versioning](https://semver.org/lang/vi/). Mục đầu tiên là ghi chú phát hành của bộ cài.
 
+## [Chưa phát hành]
+
+- Sửa: bật/tắt **Đọc ban đêm** làm một số ảnh thu nhỏ bên trái bị tối và giữ nguyên tối cả khi đã tắt (chúng được vẽ
+  bằng màu ban đêm rồi lưu xuống đĩa). Ảnh thu nhỏ giờ luôn giữ màu gốc; bộ nhớ ảnh thu nhỏ cũ được tự xóa khi mở
+  ứng dụng.
+
 ## [1.0.0-beta.4] — 28/11/2026 (bản thử nghiệm)
 
 Gồm cả các thay đổi của 1.0.0-beta.3 (bản đó không phát hành được). Ứng dụng giờ cần Windows 10 bản 2004 trở lên.
